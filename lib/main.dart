@@ -128,6 +128,32 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     await prefs.setString('limit_value', _limitController.text);
   }
 
+  // --- FUNÇÕES DE MANIPULAÇÃO EM MASSA ---
+  void _clearAllItems() {
+    setState(() => _items.clear());
+    _saveCurrentData();
+  }
+
+  void _resetPrices() {
+    setState(() {
+      for (var item in _items) {
+        item.price = 0.0;
+      }
+    });
+    _saveCurrentData();
+  }
+
+  void _resetQuantities() {
+    setState(() {
+      for (var item in _items) {
+        item.quantity = 1;
+      }
+    });
+    _saveCurrentData();
+  }
+
+  // --- FIM DAS FUNÇÕES EM MASSA ---
+
   Widget _getPriceIndicator(String name, double currentPrice) {
     if (name.isEmpty || currentPrice == 0) return const SizedBox();
     double? lastPrice;
@@ -299,7 +325,23 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                 children: [
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     const Text("Minha Lista", style: TextStyle(fontWeight: FontWeight.bold)),
-                    IconButton(icon: const Icon(Icons.check_circle, color: Colors.green), onPressed: _finishPurchase),
+                    Row(
+                      children: [
+                        IconButton(icon: const Icon(Icons.check_circle, color: Colors.green), onPressed: _finishPurchase),
+                        PopupMenuButton<String>(
+                          onSelected: (value) {
+                            if (value == 'clear') _clearAllItems();
+                            if (value == 'zero_prices') _resetPrices();
+                            if (value == 'reset_qty') _resetQuantities();
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(value: 'reset_qty', child: Text("Qtd para 1")),
+                            const PopupMenuItem(value: 'zero_prices', child: Text("Zerar Preços")),
+                            const PopupMenuItem(value: 'clear', child: Text("Apagar Tudo", style: TextStyle(color: Colors.red))),
+                          ],
+                        ),
+                      ],
+                    ),
                   ]),
                   const Divider(),
                   Expanded(child: ListView.builder(
@@ -308,7 +350,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                       final item = _items[index];
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
-                        onTap: () => _editItem(index), // Ativa edição ao clicar
+                        onTap: () => _editItem(index),
                         leading: Checkbox(value: item.isChecked, onChanged: (v) { setState(() => item.isChecked = v!); _saveCurrentData(); }),
                         title: Text(item.name),
                         subtitle: Row(
@@ -377,7 +419,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _deleteSession(int index) async {
     setState(() => _history.removeAt(index));
     final prefs = await SharedPreferences.getInstance();
-    // Re-salva invertendo de volta para manter a ordem cronológica correta internamente
     await prefs.setString('shopping_history', json.encode(_history.reversed.map((h) => h.toJson()).toList()));
   }
 
