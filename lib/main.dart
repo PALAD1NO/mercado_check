@@ -38,14 +38,16 @@ class Product {
 }
 
 class ShoppingSession {
+  String id;
   DateTime date;
   String marketName;
   List<Product> items;
   double total;
 
-  ShoppingSession({required this.date, required this.marketName, required this.items, required this.total});
+  ShoppingSession({required this.id, required this.date, required this.marketName, required this.items, required this.total});
 
   Map<String, dynamic> toJson() => {
+    'id': id,
     'date': date.toIso8601String(),
     'marketName': marketName,
     'items': items.map((i) => i.toJson()).toList(),
@@ -53,6 +55,7 @@ class ShoppingSession {
   };
 
   factory ShoppingSession.fromJson(Map<String, dynamic> json) => ShoppingSession(
+    id: json['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
     date: DateTime.parse(json['date']),
     marketName: json['marketName'],
     items: (json['items'] as List).map((i) => Product.fromJson(i)).toList(),
@@ -68,15 +71,17 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
-  final List<Widget> _screens = [ShoppingListScreen(), HistoryScreen()];
+  void _switchTab(int index) => setState(() => _currentIndex = index);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: _currentIndex == 0 
+          ? ShoppingListScreen() 
+          : HistoryScreen(onReuse: () => _switchTab(0)),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
+        onTap: _switchTab,
         selectedItemColor: const Color(0xFF2D5AF0),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: 'Lista Atual'),
@@ -95,34 +100,51 @@ class ShoppingListScreen extends StatefulWidget {
 
 class _ShoppingListScreenState extends State<ShoppingListScreen> {
   List<Product> _items = [];
+  List<ShoppingSession> _history = [];
   final _limitController = TextEditingController(text: "50.00");
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
   final _qtyController = TextEditingController(text: "1");
 
   @override
-  void initState() { super.initState(); _loadData(); }
+  void initState() { super.initState(); _loadAllData(); }
 
-  Future<void> _saveData() async {
+  Future<void> _loadAllData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? savedItems = prefs.getString('shopping_list');
+    final String? savedLimit = prefs.getString('limit_value');
+    final String? savedHistory = prefs.getString('shopping_history');
+
+    setState(() {
+      if (savedItems != null) _items = (json.decode(savedItems) as List).map((i) => Product.fromJson(i)).toList();
+      if (savedLimit != null) _limitController.text = savedLimit;
+      if (savedHistory != null) _history = (json.decode(savedHistory) as List).map((h) => ShoppingSession.fromJson(h)).toList();
+    });
+  }
+
+  Future<void> _saveCurrentData() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('shopping_list', json.encode(_items.map((i) => i.toJson()).toList()));
     await prefs.setString('limit_value', _limitController.text);
   }
 
-  Future<void> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
-    final String? savedItems = prefs.getString('shopping_list');
-    final String? savedLimit = prefs.getString('limit_value');
-    if (savedItems != null) {
-      setState(() {
-        _items = (json.decode(savedItems) as List).map((i) => Product.fromJson(i)).toList();
-        if (savedLimit != null) _limitController.text = savedLimit;
-      });
+  Widget _getPriceIndicator(String name, double currentPrice) {
+    if (name.isEmpty || currentPrice == 0) return const SizedBox();
+    double? lastPrice;
+    for (var session in _history.reversed) {
+      for (var item in session.items) {
+        if (item.name.trim().toLowerCase() == name.trim().toLowerCase()) {
+          lastPrice = item.price;
+          break;
+        }
+      }
+      if (lastPrice != null) break;
     }
+    if (lastPrice == null) return const SizedBox();
+    if (currentPrice > lastPrice) return const Icon(Icons.arrow_upward, color: Colors.red, size: 16);
+    if (currentPrice < lastPrice) return const Icon(Icons.arrow_downward, color: Colors.green, size: 16);
+    return const Icon(Icons.circle, color: Colors.amber, size: 10);
   }
-
-  double get _totalSpent => _items.fold(0, (sum, item) => sum + (item.price * item.quantity));
-  double get _limit => double.tryParse(_limitController.text) ?? 0.0;
 
   void _addItem() {
     if (_nameController.text.isEmpty) return;
@@ -134,7 +156,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
       ));
       _nameController.clear(); _priceController.clear(); _qtyController.text = "1";
     });
-    _saveData();
+    _saveCurrentData();
   }
 
   void _editItem(int index) {
@@ -167,7 +189,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
               item.quantity = int.tryParse(editQty.text) ?? 1;
               item.price = double.tryParse(editPrice.text.replaceAll(',', '.')) ?? 0.0;
             });
-            _saveData();
+            _saveCurrentData();
             Navigator.pop(context);
           }, child: const Text("Salvar")),
         ],
@@ -187,15 +209,16 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancelar")),
           ElevatedButton(onPressed: () async {
             final prefs = await SharedPreferences.getInstance();
-            final String? savedHistory = prefs.getString('shopping_history');
-            List<ShoppingSession> history = [];
-            if (savedHistory != null) {
-              history = (json.decode(savedHistory) as List).map((h) => ShoppingSession.fromJson(h)).toList();
-            }
-            history.add(ShoppingSession(date: DateTime.now(), marketName: marketController.text.isEmpty ? "Mercado Geral" : marketController.text, items: List.from(_items), total: _totalSpent));
-            await prefs.setString('shopping_history', json.encode(history.map((h) => h.toJson()).toList()));
+            _history.add(ShoppingSession(
+              id: DateTime.now().millisecondsSinceEpoch.toString(),
+              date: DateTime.now(), 
+              marketName: marketController.text.isEmpty ? "Mercado Geral" : marketController.text, 
+              items: List.from(_items), 
+              total: _items.fold(0, (sum, item) => sum + (item.price * item.quantity))
+            ));
+            await prefs.setString('shopping_history', json.encode(_history.map((h) => h.toJson()).toList()));
             setState(() => _items.clear());
-            _saveData();
+            _saveCurrentData();
             Navigator.pop(context);
           }, child: const Text("Finalizar")),
         ],
@@ -205,25 +228,34 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    double totalSpent = _items.fold(0, (sum, item) => sum + (item.price * item.quantity));
+    double limit = double.tryParse(_limitController.text) ?? 0.0;
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Mercado Check", style: TextStyle(fontWeight: FontWeight.bold)), centerTitle: true),
+      appBar: AppBar(title: const Text("Mercado Check V2.0", style: TextStyle(fontWeight: FontWeight.bold)), centerTitle: true),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: _buildCard(
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: _buildStyledField("Limite (€)", _limitController, onChanged: (v) => _saveData())),
-                  const SizedBox(width: 20),
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  const Text("Definir valor limite", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const SizedBox(height: 8),
+                  Row(
                     children: [
-                      const Text("Gasto / Disponível", style: TextStyle(fontSize: 12, color: Colors.grey)),
-                      Text("€ ${_totalSpent.toStringAsFixed(2)}", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _totalSpent > _limit ? Colors.red : Colors.green)),
-                      Text("€ ${(_limit - _totalSpent).toStringAsFixed(2)}", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                      Expanded(child: _buildStyledField("Limite (€)", _limitController, onChanged: (v) => _saveCurrentData())),
+                      const SizedBox(width: 20),
+                      Expanded(child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text("€ ${totalSpent.toStringAsFixed(2)}", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: totalSpent > limit ? Colors.red : Colors.green)),
+                          Text("Restante: € ${(limit - totalSpent).toStringAsFixed(2)}", style: const TextStyle(fontSize: 12)),
+                        ],
+                      )),
                     ],
-                  )),
+                  ),
                 ],
               ),
             ),
@@ -234,46 +266,59 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("Adicionar Item", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  const Text("Adicionar Item", style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
                   Row(children: [
-                    Expanded(flex: 2, child: _buildStyledField("Nome", _nameController, isNumeric: false)),
+                    Expanded(flex: 2, child: _buildStyledField("Nome", _nameController, isNumeric: false, onChanged: (v) => setState(() {}))),
                     const SizedBox(width: 8),
                     Expanded(child: _buildStyledField("Qtd", _qtyController)),
                     const SizedBox(width: 8),
-                    Expanded(child: _buildStyledField("Preço", _priceController)),
+                    Expanded(child: _buildStyledField("Preço", _priceController, onChanged: (v) => setState(() {}))),
                   ]),
+                  if(_nameController.text.isNotEmpty) 
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        children: [
+                          const Text("Comparação: ", style: TextStyle(fontSize: 10, color: Colors.grey)),
+                          _getPriceIndicator(_nameController.text, double.tryParse(_priceController.text) ?? 0),
+                        ],
+                      ),
+                    ),
                   const SizedBox(height: 10),
-                  SizedBox(width: double.infinity, child: ElevatedButton(onPressed: _addItem, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2D5AF0), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), child: const Text("Adicionar à Lista", style: TextStyle(color: Colors.white)))),
+                  SizedBox(width: double.infinity, child: ElevatedButton(onPressed: _addItem, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2D5AF0)), child: const Text("Adicionar", style: TextStyle(color: Colors.white)))),
                 ],
               ),
             ),
           ),
           Expanded(child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.all(16),
             child: _buildCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    const Text("Minha Lista", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                    IconButton(icon: const Icon(Icons.done_all, color: Colors.green), onPressed: _finishPurchase),
+                    const Text("Minha Lista", style: TextStyle(fontWeight: FontWeight.bold)),
+                    IconButton(icon: const Icon(Icons.check_circle, color: Colors.green), onPressed: _finishPurchase),
                   ]),
                   const Divider(),
-                  Expanded(child: _items.isEmpty ? const Center(child: Text("Sua lista está vazia")) : ListView.builder(
+                  Expanded(child: ListView.builder(
                     itemCount: _items.length,
                     itemBuilder: (context, index) {
                       final item = _items[index];
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
-                        onTap: () => _editItem(index),
-                        leading: Checkbox(value: item.isChecked, onChanged: (v) { setState(() => item.isChecked = v!); _saveData(); }),
-                        title: Text(item.name, style: TextStyle(decoration: item.isChecked ? TextDecoration.lineThrough : null)),
-                        subtitle: Text("${item.quantity}x € ${item.price.toStringAsFixed(2)}"),
-                        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text("€ ${(item.price * item.quantity).toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold)),
-                          IconButton(icon: const Icon(Icons.delete_outline, color: Colors.redAccent), onPressed: () { setState(() => _items.removeAt(index)); _saveData(); }),
-                        ]),
+                        onTap: () => _editItem(index), // Ativa edição ao clicar
+                        leading: Checkbox(value: item.isChecked, onChanged: (v) { setState(() => item.isChecked = v!); _saveCurrentData(); }),
+                        title: Text(item.name),
+                        subtitle: Row(
+                          children: [
+                            Text("${item.quantity}x € ${item.price.toStringAsFixed(2)}"),
+                            const SizedBox(width: 5),
+                            _getPriceIndicator(item.name, item.price),
+                          ],
+                        ),
+                        trailing: IconButton(icon: const Icon(Icons.delete_outline, color: Colors.red), onPressed: () { setState(() => _items.removeAt(index)); _saveCurrentData(); }),
                       );
                     },
                   )),
@@ -287,22 +332,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   }
 
   Widget _buildCard({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white, 
-        borderRadius: BorderRadius.circular(20), 
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05), // Corrigido aqui
-            blurRadius: 8, 
-            offset: const Offset(0, 4)
-          )
-        ]
-      ),
-      child: child,
-    );
+    return Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8)]), child: child);
   }
 
   Widget _buildStyledField(String hint, TextEditingController controller, {bool isNumeric = true, Function(String)? onChanged}) {
@@ -312,12 +342,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
         controller: controller,
         keyboardType: isNumeric ? TextInputType.number : TextInputType.text,
         onChanged: onChanged,
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        ),
+        decoration: InputDecoration(hintText: hint, border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(horizontal: 12)),
       ),
     );
   }
@@ -325,6 +350,9 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 
 // --- TELA DE HISTÓRICO ---
 class HistoryScreen extends StatefulWidget {
+  final VoidCallback onReuse;
+  const HistoryScreen({required this.onReuse});
+
   @override
   _HistoryScreenState createState() => _HistoryScreenState();
 }
@@ -346,25 +374,44 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  Future<void> _deleteSession(int index) async {
+    setState(() => _history.removeAt(index));
+    final prefs = await SharedPreferences.getInstance();
+    // Re-salva invertendo de volta para manter a ordem cronológica correta internamente
+    await prefs.setString('shopping_history', json.encode(_history.reversed.map((h) => h.toJson()).toList()));
+  }
+
+  Future<void> _reuseList(ShoppingSession session) async {
+    final prefs = await SharedPreferences.getInstance();
+    List<Product> newItems = session.items.map((i) => Product(name: i.name, quantity: i.quantity, price: i.price, isChecked: false)).toList();
+    await prefs.setString('shopping_list', json.encode(newItems.map((i) => i.toJson()).toList()));
+    widget.onReuse();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Histórico"), centerTitle: true),
-      body: _history.isEmpty ? const Center(child: Text("Nenhuma compra finalizada.")) : ListView.builder(
+      appBar: AppBar(title: const Text("Histórico")),
+      body: _history.isEmpty ? const Center(child: Text("Histórico vazio")) : ListView.builder(
         itemCount: _history.length,
         itemBuilder: (context, index) {
           final session = _history[index];
           return Card(
-            margin: const EdgeInsets.all(12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            margin: const EdgeInsets.all(10),
             child: ExpansionTile(
               title: Text(session.marketName, style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text(DateFormat('dd/MM/yyyy').format(session.date)),
-              trailing: Text("€ ${session.total.toStringAsFixed(2)}", style: const TextStyle(color: Color(0xFF2D5AF0), fontWeight: FontWeight.bold)),
-              children: session.items.map((item) => ListTile(
-                title: Text(item.name),
-                trailing: Text("${item.quantity}x € ${item.price.toStringAsFixed(2)}"),
-              )).toList(),
+              trailing: Text("€ ${session.total.toStringAsFixed(2)}"),
+              children: [
+                ...session.items.map((i) => ListTile(title: Text(i.name), trailing: Text("€ ${i.price}"))).toList(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    TextButton.icon(onPressed: () => _reuseList(session), icon: const Icon(Icons.refresh), label: const Text("Repetir Lista")),
+                    TextButton.icon(onPressed: () => _deleteSession(index), icon: const Icon(Icons.delete, color: Colors.red), label: const Text("Excluir", style: TextStyle(color: Colors.red))),
+                  ],
+                )
+              ],
             ),
           );
         },
