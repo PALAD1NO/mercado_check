@@ -258,7 +258,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     double limit = double.tryParse(_limitController.text) ?? 0.0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Mercado Check V2.0", style: TextStyle(fontWeight: FontWeight.bold)), centerTitle: true),
+      appBar: AppBar(title: const Text("LISTA DE COMPRAS", style: TextStyle(fontWeight: FontWeight.bold)), centerTitle: true),
       body: Column(
         children: [
           Padding(
