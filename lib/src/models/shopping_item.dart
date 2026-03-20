@@ -6,24 +6,28 @@ class ShoppingItem {
     required this.quantity,
     required this.price,
     required this.category,
+    this.isPurchased = false,
   });
 
   final String name;
   final int quantity;
   final double price;
   final String category;
+  final bool isPurchased;
 
   ShoppingItem copyWith({
     String? name,
     int? quantity,
     double? price,
     String? category,
+    bool? isPurchased,
   }) {
     return ShoppingItem(
       name: name ?? this.name,
       quantity: quantity ?? this.quantity,
       price: price ?? this.price,
       category: category ?? this.category,
+      isPurchased: isPurchased ?? this.isPurchased,
     );
   }
 
@@ -33,6 +37,7 @@ class ShoppingItem {
       'quantity': quantity,
       'price': price,
       'category': category,
+      'isPurchased': isPurchased,
     };
   }
 
@@ -42,6 +47,7 @@ class ShoppingItem {
       quantity: (map['quantity'] as num?)?.toInt() ?? 1,
       price: (map['price'] as num?)?.toDouble() ?? 0,
       category: map['category'] as String? ?? 'outros',
+      isPurchased: map['isPurchased'] as bool? ?? false,
     );
   }
 

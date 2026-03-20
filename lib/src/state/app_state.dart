@@ -75,6 +75,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> toggleItemPurchased(int index) async {
+    _items = [
+      for (var i = 0; i < _items.length; i++)
+        i == index
+            ? _items[i].copyWith(isPurchased: !_items[i].isPurchased)
+            : _items[i],
+    ];
+    await _storage.saveItems(_items);
+    notifyListeners();
+  }
+
   Future<void> setLimit(double value) async {
     _limit = value;
     await _storage.saveLimit(_limit);
@@ -117,7 +128,9 @@ class AppState extends ChangeNotifier {
   Future<void> reuseSession(ShoppingSession session) async {
     _items = [
       ..._items,
-      ...session.items.map((item) => item.copyWith(price: 0)),
+      ...session.items.map(
+        (item) => item.copyWith(price: 0, isPurchased: false),
+      ),
     ];
     await _storage.saveItems(_items);
     notifyListeners();

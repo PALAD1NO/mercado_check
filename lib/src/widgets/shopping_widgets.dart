@@ -139,6 +139,7 @@ class ShoppingItemTile extends StatelessWidget {
     required this.onDelete,
     this.status,
     this.trailingTotal,
+    this.onTogglePurchased,
   });
 
   final ShoppingItem item;
@@ -147,6 +148,7 @@ class ShoppingItemTile extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final bool? trailingTotal;
+  final VoidCallback? onTogglePurchased;
 
   @override
   Widget build(BuildContext context) {
@@ -183,10 +185,15 @@ class ShoppingItemTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         item.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF292524),
+                          color: item.isPurchased
+                              ? const Color(0xFFA8A29E)
+                              : const Color(0xFF292524),
+                          decoration: item.isPurchased
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
                         ),
                       ),
                     ),
@@ -204,11 +211,26 @@ class ShoppingItemTile extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFFA8A29E),
+                    decorationThickness: 1.8,
                   ),
                 ),
               ],
             ),
           ),
+          if (onTogglePurchased != null) ...[
+            const SizedBox(width: 4),
+            IconButton(
+              onPressed: onTogglePurchased,
+              icon: Icon(
+                item.isPurchased
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+              ),
+              color: item.isPurchased
+                  ? const Color(0xFF16A34A)
+                  : const Color(0xFFA8A29E),
+            ),
+          ],
           if (showTotal) ...[
             const SizedBox(width: 8),
             Text(
