@@ -28,39 +28,58 @@ class CategoryPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
-      child: Container(
-        width: expanded ? double.infinity : null,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: category.backgroundColor,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: category.borderColor),
-        ),
-        child: Row(
-          mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
-          children: [
-            Text(category.emoji),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                category.label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: category.foregroundColor,
-                  fontWeight: FontWeight.w700,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          width: expanded ? double.infinity : null,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: category.borderColor),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0F000000),
+                blurRadius: 12,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: category.backgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(category.emoji),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  category.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: category.foregroundColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 6),
-            Icon(
-              Icons.unfold_more_rounded,
-              size: 18,
-              color: category.foregroundColor,
-            ),
-          ],
+              const SizedBox(width: 6),
+              Icon(
+                Icons.unfold_more_rounded,
+                size: 18,
+                color: category.foregroundColor,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -154,16 +173,34 @@ class ShoppingItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final category = categoryById(item.category);
     final showTotal = trailingTotal ?? item.price > 0;
+    final purchasedHighlight = item.isPurchased && onTogglePurchased != null;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      decoration: BoxDecoration(
+        color: purchasedHighlight ? const Color(0xFFF1ECE5) : Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        border: const Border(
           bottom: BorderSide(color: Color(0xFFF5F5F4)),
         ),
       ),
       child: Row(
         children: [
+          if (onTogglePurchased != null) ...[
+            IconButton(
+              onPressed: onTogglePurchased,
+              icon: Icon(
+                item.isPurchased
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+              ),
+              color: item.isPurchased
+                  ? const Color(0xFF16A34A)
+                  : const Color(0xFFA8A29E),
+            ),
+            const SizedBox(width: 2),
+          ],
           Container(
             width: 38,
             height: 38,
@@ -208,36 +245,26 @@ class ShoppingItemTile extends StatelessWidget {
                   item.price > 0
                       ? '${item.quantity}x - ${formatCurrency(symbol, item.price)} cada'
                       : '${item.quantity} unidade(s) - ${category.label}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFFA8A29E),
+                    color: purchasedHighlight
+                        ? const Color(0xFF8A8178)
+                        : const Color(0xFFA8A29E),
                     decorationThickness: 1.8,
                   ),
                 ),
               ],
             ),
           ),
-          if (onTogglePurchased != null) ...[
-            const SizedBox(width: 4),
-            IconButton(
-              onPressed: onTogglePurchased,
-              icon: Icon(
-                item.isPurchased
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked_rounded,
-              ),
-              color: item.isPurchased
-                  ? const Color(0xFF16A34A)
-                  : const Color(0xFFA8A29E),
-            ),
-          ],
           if (showTotal) ...[
             const SizedBox(width: 8),
             Text(
               formatCurrency(symbol, item.quantity * item.price),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF44403C),
+                color: purchasedHighlight
+                    ? const Color(0xFF5B5148)
+                    : const Color(0xFF44403C),
               ),
             ),
           ],

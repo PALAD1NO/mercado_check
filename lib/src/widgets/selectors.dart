@@ -16,65 +16,163 @@ Future<String?> showCategoryPicker(
     builder: (context) {
       return Container(
         decoration: const BoxDecoration(
-          color: Color(0xFFFCFBF9),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Escolha a categoria',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final category in categoryOptions)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () => Navigator.of(context).pop(category.id),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: category.backgroundColor,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: selectedId == category.id
-                              ? category.foregroundColor
-                              : category.borderColor,
-                          width: selectedId == category.id ? 1.4 : 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(category.emoji),
-                          const SizedBox(width: 8),
-                          Text(
-                            category.label,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: category.foregroundColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+          color: Color(0xFFFDFBF7),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 18,
+              offset: Offset(0, -6),
             ),
           ],
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE7E5E4),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Escolha a categoria',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Selecione uma opcao para organizar o item.',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF78716C),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 18),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final crossAxisCount = constraints.maxWidth >= 560 ? 3 : 2;
+                  final spacing = 10.0;
+                  final itemWidth =
+                      (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
+                          crossAxisCount;
+
+                  return Wrap(
+                    spacing: spacing,
+                    runSpacing: spacing,
+                    children: [
+                      for (final category in categoryOptions)
+                        SizedBox(
+                          width: itemWidth,
+                          child: _CategoryPickerTile(
+                            category: category,
+                            selected: selectedId == category.id,
+                            onTap: () => Navigator.of(context).pop(category.id),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       );
     },
   );
+}
+
+class _CategoryPickerTile extends StatelessWidget {
+  const _CategoryPickerTile({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final CategoryOption category;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 74,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: selected
+                ? category.backgroundColor.withAlpha(245)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected ? category.foregroundColor : category.borderColor,
+              width: selected ? 1.6 : 1,
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: category.foregroundColor.withAlpha(28),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]
+                : const [],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: category.backgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(category.emoji),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  category.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                    color: category.foregroundColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 160),
+                opacity: selected ? 1 : 0,
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: category.foregroundColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class CountrySelector extends StatelessWidget {
