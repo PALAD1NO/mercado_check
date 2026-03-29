@@ -9,7 +9,7 @@ import '../../widgets/item_editor.dart';
 import '../../widgets/selectors.dart';
 import '../../widgets/shopping_widgets.dart';
 
-enum SortMode { added, alpha, category }
+enum SortMode { added, alpha }
 
 class CreateListTab extends StatefulWidget {
   const CreateListTab({super.key});
@@ -23,6 +23,8 @@ class _CreateListTabState extends State<CreateListTab> {
   final _quantityController = TextEditingController(text: '1');
   var _selectedCategory = 'outros';
   var _sortMode = SortMode.added;
+  var _groupByCategory = false;
+  final Map<String, bool> _expandedCategories = {};
 
   @override
   void dispose() {
@@ -41,9 +43,8 @@ class _CreateListTabState extends State<CreateListTab> {
       indexedItems.sort(
         (a, b) => a.value.name.toLowerCase().compareTo(b.value.name.toLowerCase()),
       );
-    } else if (_sortMode == SortMode.category) {
-      indexedItems.sort((a, b) => a.value.category.compareTo(b.value.category));
     }
+    final groupedItems = _buildGroupedItems(indexedItems);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -155,12 +156,10 @@ class _CreateListTabState extends State<CreateListTab> {
                         }),
                       ),
                       _SortChip(
-                        label: 'Categoria',
-                        selected: _sortMode == SortMode.category,
+                        label: 'Agrupar',
+                        selected: _groupByCategory,
                         onTap: () => setState(() {
-                          _sortMode = _sortMode == SortMode.category
-                              ? SortMode.added
-                              : SortMode.category;
+                          _groupByCategory = !_groupByCategory;
                         }),
                       ),
                     ],
@@ -170,16 +169,40 @@ class _CreateListTabState extends State<CreateListTab> {
                     title: 'Nenhum item na lista',
                   ),
                   children: [
-                    for (final entry in indexedItems)
-                      ShoppingItemTile(
-                        item: entry.value,
-                        symbol: appState.currencySymbol,
-                        trailingTotal: false,
-                        onEdit: () => _editItem(context, entry.key, entry.value),
-                        onDelete: () => context.read<AppState>().removeItem(
-                              entry.key,
+                    if (_groupByCategory)
+                      for (final group in groupedItems) ...[
+                        _CategoryGroupHeader(
+                          category: group.category,
+                          count: group.entries.length,
+                          expanded: _isCategoryExpanded(group.category.id),
+                          onTap: () => setState(() {
+                            _expandedCategories[group.category.id] =
+                                !_isCategoryExpanded(group.category.id);
+                          }),
+                        ),
+                        if (_isCategoryExpanded(group.category.id))
+                          for (final entry in group.entries)
+                            ShoppingItemTile(
+                              item: entry.value,
+                              symbol: appState.currencySymbol,
+                              trailingTotal: false,
+                              onEdit: () => _editItem(context, entry.key, entry.value),
+                              onDelete: () => context.read<AppState>().removeItem(
+                                    entry.key,
+                                  ),
                             ),
-                      ),
+                      ]
+                    else
+                      for (final entry in indexedItems)
+                        ShoppingItemTile(
+                          item: entry.value,
+                          symbol: appState.currencySymbol,
+                          trailingTotal: false,
+                          onEdit: () => _editItem(context, entry.key, entry.value),
+                          onDelete: () => context.read<AppState>().removeItem(
+                                entry.key,
+                              ),
+                        ),
                   ],
                 ),
               ],
@@ -204,6 +227,31 @@ class _CreateListTabState extends State<CreateListTab> {
 
     _nameController.clear();
     _quantityController.text = '1';
+  }
+
+  bool _isCategoryExpanded(String categoryId) {
+    return _expandedCategories[categoryId] ?? true;
+  }
+
+  List<_GroupedEntries> _buildGroupedItems(
+    List<MapEntry<int, ShoppingItem>> indexedItems,
+  ) {
+    final groups = <String, List<MapEntry<int, ShoppingItem>>>{};
+    for (final entry in indexedItems) {
+      groups.putIfAbsent(entry.value.category, () => []).add(entry);
+    }
+
+    final result = groups.entries
+        .map(
+          (entry) => _GroupedEntries(
+            category: categoryById(entry.key),
+            entries: entry.value,
+          ),
+        )
+        .toList()
+      ..sort((a, b) => a.category.label.compareTo(b.category.label));
+
+    return result;
   }
 
   Future<void> _editItem(
@@ -285,6 +333,70 @@ class _ActionChip extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: onTap == null ? const Color(0xFFA8A29E) : color,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupedEntries {
+  const _GroupedEntries({
+    required this.category,
+    required this.entries,
+  });
+
+  final CategoryOption category;
+  final List<MapEntry<int, ShoppingItem>> entries;
+}
+
+class _CategoryGroupHeader extends StatelessWidget {
+  const _CategoryGroupHeader({
+    required this.category,
+    required this.count,
+    required this.expanded,
+    required this.onTap,
+  });
+
+  final CategoryOption category;
+  final int count;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: category.backgroundColor,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: category.borderColor),
+          ),
+          child: Row(
+            children: [
+              Text(category.emoji),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${category.label} ($count)',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: category.foregroundColor,
+                  ),
+                ),
+              ),
+              Icon(
+                expanded
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                color: category.foregroundColor,
+              ),
+            ],
           ),
         ),
       ),

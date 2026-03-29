@@ -9,7 +9,7 @@ import '../../widgets/item_editor.dart';
 import '../../widgets/selectors.dart';
 import '../../widgets/shopping_widgets.dart';
 
-enum MarketSortMode { added, alpha, category }
+enum MarketSortMode { added, alpha }
 
 class MarketTab extends StatefulWidget {
   const MarketTab({super.key});
@@ -19,45 +19,28 @@ class MarketTab extends StatefulWidget {
 }
 
 class _MarketTabState extends State<MarketTab> {
-  final _nameController = TextEditingController();
-  final _quantityController = TextEditingController(text: '1');
-  final _priceController = TextEditingController();
   final _limitController = TextEditingController();
-  final _limitFocusNode = FocusNode();
-  var _selectedCategory = 'outros';
   var _sortMode = MarketSortMode.added;
+  var _groupByCategory = false;
+  final Map<String, bool> _expandedCategories = {};
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _quantityController.dispose();
-    _priceController.dispose();
     _limitController.dispose();
-    _limitFocusNode.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
-    final selectedCategory = categoryById(_selectedCategory);
-
-    final limitText = appState.limit > 0 ? appState.limit.toStringAsFixed(2) : '';
-    if (!_limitFocusNode.hasFocus && _limitController.text != limitText) {
-      _limitController.value = TextEditingValue(
-        text: limitText,
-        selection: TextSelection.collapsed(offset: limitText.length),
-      );
-    }
 
     final indexedItems = appState.items.asMap().entries.toList();
     if (_sortMode == MarketSortMode.alpha) {
       indexedItems.sort(
         (a, b) => a.value.name.toLowerCase().compareTo(b.value.name.toLowerCase()),
       );
-    } else if (_sortMode == MarketSortMode.category) {
-      indexedItems.sort((a, b) => a.value.category.compareTo(b.value.category));
     }
+    final groupedItems = _buildGroupedItems(indexedItems);
 
     final percent = appState.limit > 0
         ? (appState.total / appState.limit).clamp(0, 1).toDouble()
@@ -77,157 +60,33 @@ class _MarketTabState extends State<MarketTab> {
             trailing: CountrySelector(),
           ),
           const SizedBox(height: 16),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Limite de Gastos',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _limitController,
-                        focusNode: _limitFocusNode,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Valor limite (${appState.currencySymbol})',
-                        ),
-                        onChanged: (value) {
-                          context.read<AppState>().setLimit(
-                                double.tryParse(value.replaceAll(',', '.')) ?? 0,
-                              );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          formatCurrency(appState.currencySymbol, appState.total),
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1C1917),
-                          ),
-                        ),
-                        if (appState.limit > 0)
-                          Text(
-                            overBudget
-                                ? 'Excedeu ${formatCurrency(appState.currencySymbol, appState.total - appState.limit)}'
-                                : 'Restante: ${formatCurrency(appState.currencySymbol, appState.remaining)}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: overBudget
-                                  ? const Color(0xFFEF4444)
-                                  : const Color(0xFFA8A29E),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                if (appState.limit > 0) ...[
-                  const SizedBox(height: 14),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      minHeight: 10,
-                      value: percent,
-                      backgroundColor: const Color(0xFFF1F5F9),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        overBudget
-                            ? const Color(0xFFEF4444)
-                            : nearBudget
-                                ? const Color(0xFFF59E0B)
-                                : const Color(0xFF10B981),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Adicionar Item',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _nameController,
-                        decoration: const InputDecoration(hintText: 'Nome'),
-                        onSubmitted: (_) => _handleAdd(context),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 66,
-                      child: TextField(
-                        controller: _quantityController,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(hintText: 'Qtd'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 84,
-                      child: TextField(
-                        controller: _priceController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration:
-                            InputDecoration(hintText: appState.currencySymbol),
-                        onSubmitted: (_) => _handleAdd(context),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                CategoryPill(
-                  category: selectedCategory,
-                  expanded: true,
-                  onTap: () async {
-                    final result = await showCategoryPicker(
-                      context,
-                      selectedId: _selectedCategory,
-                    );
-                    if (result != null) {
-                      setState(() => _selectedCategory = result);
-                    }
-                  },
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFB45309),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () => _handleAdd(context),
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('Adicionar a Lista'),
+          Row(
+            children: [
+              Expanded(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: _BudgetLimitCard(
+                    currencySymbol: appState.currencySymbol,
+                    limit: appState.limit,
+                    total: appState.total,
+                    remaining: appState.remaining,
+                    percent: percent,
+                    overBudget: overBudget,
+                    nearBudget: nearBudget,
+                    onTap: () => _showLimitDialog(context, appState.limit),
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: _AddItemCard(
+                    onTap: () => _handleAdd(context),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           Expanded(
@@ -250,12 +109,10 @@ class _MarketTabState extends State<MarketTab> {
                         }),
                       ),
                       _MarketSortChip(
-                        label: 'Categoria',
-                        selected: _sortMode == MarketSortMode.category,
+                        label: 'Agrupar',
+                        selected: _groupByCategory,
                         onTap: () => setState(() {
-                          _sortMode = _sortMode == MarketSortMode.category
-                              ? MarketSortMode.added
-                              : MarketSortMode.category;
+                          _groupByCategory = !_groupByCategory;
                         }),
                       ),
                     ],
@@ -265,20 +122,50 @@ class _MarketTabState extends State<MarketTab> {
                     title: 'Lista vazia',
                   ),
                   children: [
-                    for (final entry in indexedItems)
-                      ShoppingItemTile(
-                        item: entry.value,
-                        symbol: appState.currencySymbol,
-                        status:
-                            appState.comparePrice(entry.value.name, entry.value.price),
-                        onTogglePurchased: () => context
-                            .read<AppState>()
-                            .toggleItemPurchased(entry.key),
-                        onEdit: () => _editItem(context, entry.key, entry.value),
-                        onDelete: () => context.read<AppState>().removeItem(
-                              entry.key,
+                    if (_groupByCategory)
+                      for (final group in groupedItems) ...[
+                        _MarketCategoryGroupHeader(
+                          category: group.category,
+                          count: group.entries.length,
+                          expanded: _isCategoryExpanded(group.category.id),
+                          onTap: () => setState(() {
+                            _expandedCategories[group.category.id] =
+                                !_isCategoryExpanded(group.category.id);
+                          }),
+                        ),
+                        if (_isCategoryExpanded(group.category.id))
+                          for (final entry in group.entries)
+                            ShoppingItemTile(
+                              item: entry.value,
+                              symbol: appState.currencySymbol,
+                              status: appState.comparePrice(
+                                entry.value.name,
+                                entry.value.price,
+                              ),
+                              onTogglePurchased: () => context
+                                  .read<AppState>()
+                                  .toggleItemPurchased(entry.key),
+                              onEdit: () => _editItem(context, entry.key, entry.value),
+                              onDelete: () => context.read<AppState>().removeItem(
+                                    entry.key,
+                                  ),
                             ),
-                      ),
+                      ]
+                    else
+                      for (final entry in indexedItems)
+                        ShoppingItemTile(
+                          item: entry.value,
+                          symbol: appState.currencySymbol,
+                          status:
+                              appState.comparePrice(entry.value.name, entry.value.price),
+                          onTogglePurchased: () => context
+                              .read<AppState>()
+                              .toggleItemPurchased(entry.key),
+                          onEdit: () => _editItem(context, entry.key, entry.value),
+                          onDelete: () => context.read<AppState>().removeItem(
+                                entry.key,
+                              ),
+                        ),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -308,20 +195,13 @@ class _MarketTabState extends State<MarketTab> {
   }
 
   Future<void> _handleAdd(BuildContext context) async {
-    if (_nameController.text.trim().isEmpty) return;
-
-    await context.read<AppState>().addItem(
-          ShoppingItem(
-            name: _nameController.text.trim(),
-            quantity: int.tryParse(_quantityController.text) ?? 1,
-            price: double.tryParse(_priceController.text.replaceAll(',', '.')) ?? 0,
-            category: _selectedCategory,
-          ),
-        );
-
-    _nameController.clear();
-    _quantityController.text = '1';
-    _priceController.clear();
+    final created = await showItemEditor(
+      context,
+      showPrice: true,
+    );
+    if (created != null && context.mounted) {
+      await context.read<AppState>().addItem(created);
+    }
   }
 
   Future<void> _editItem(
@@ -420,6 +300,246 @@ class _MarketTabState extends State<MarketTab> {
       );
     }
   }
+
+  Future<void> _showLimitDialog(BuildContext context, double currentLimit) async {
+    final initialValue = currentLimit > 0 ? currentLimit.toStringAsFixed(2) : '';
+    _limitController.value = TextEditingValue(
+      text: initialValue,
+      selection: TextSelection.collapsed(offset: initialValue.length),
+    );
+
+    final newLimit = await showDialog<double>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Definir limite'),
+          content: TextField(
+            controller: _limitController,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Valor limite',
+              hintText: 'Ex: 250,00',
+              prefixText: '${context.read<AppState>().currencySymbol} ',
+            ),
+            onSubmitted: (value) {
+              Navigator.of(dialogContext).pop(
+                double.tryParse(value.replaceAll(',', '.')) ?? 0,
+              );
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop(
+                  double.tryParse(
+                        _limitController.text.replaceAll(',', '.'),
+                      ) ??
+                      0,
+                );
+              },
+              child: const Text('Confirmar'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (newLimit != null && context.mounted) {
+      await context.read<AppState>().setLimit(newLimit);
+    }
+  }
+
+  bool _isCategoryExpanded(String categoryId) {
+    return _expandedCategories[categoryId] ?? true;
+  }
+
+  List<_MarketGroupedEntries> _buildGroupedItems(
+    List<MapEntry<int, ShoppingItem>> indexedItems,
+  ) {
+    final groups = <String, List<MapEntry<int, ShoppingItem>>>{};
+    for (final entry in indexedItems) {
+      groups.putIfAbsent(entry.value.category, () => []).add(entry);
+    }
+
+    final result = groups.entries
+        .map(
+          (entry) => _MarketGroupedEntries(
+            category: categoryById(entry.key),
+            entries: entry.value,
+          ),
+        )
+        .toList()
+      ..sort((a, b) => a.category.label.compareTo(b.category.label));
+
+    return result;
+  }
+}
+
+class _BudgetLimitCard extends StatelessWidget {
+  const _BudgetLimitCard({
+    required this.currencySymbol,
+    required this.limit,
+    required this.total,
+    required this.remaining,
+    required this.percent,
+    required this.overBudget,
+    required this.nearBudget,
+    required this.onTap,
+  });
+
+  final String currencySymbol;
+  final double limit;
+  final double total;
+  final double remaining;
+  final double percent;
+  final bool overBudget;
+  final bool nearBudget;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final statusColor = overBudget
+        ? const Color(0xFFDC2626)
+        : nearBudget
+            ? const Color(0xFFF59E0B)
+            : const Color(0xFF16A34A);
+    final backgroundColor = Color.lerp(Colors.white, statusColor, 0.18)!;
+    final borderColor = Color.lerp(statusColor, Colors.white, 0.2)!;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: borderColor, width: 1.4),
+          ),
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.account_balance_wallet_rounded,
+                size: 28,
+                color: statusColor,
+              ),
+              const Spacer(),
+              const Text(
+                'Total',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                formatCurrency(currencySymbol, total),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 22,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1C1917),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                limit > 0
+                    ? 'Limite: ${formatCurrency(currencySymbol, limit)}'
+                    : 'Toque para definir o limite',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF44403C),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                limit <= 0
+                    ? 'Sem limite definido'
+                    : overBudget
+                        ? 'Excedeu ${formatCurrency(currencySymbol, total - limit)}'
+                        : 'Restam ${formatCurrency(currencySymbol, remaining)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: statusColor,
+                ),
+              ),
+              if (limit > 0) ...[
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    minHeight: 6,
+                    value: percent,
+                    backgroundColor: Colors.white.withValues(alpha: 0.7),
+                    valueColor: AlwaysStoppedAnimation<Color>(statusColor),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddItemCard extends StatelessWidget {
+  const _AddItemCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFDE8CC),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: const Color(0xFFF59E0B), width: 1.4),
+          ),
+          padding: const EdgeInsets.all(18),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.add_rounded,
+                size: 28,
+                color: Color(0xFFB45309),
+              ),
+              Spacer(),
+              Text(
+                'Adicionar Item',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFFB45309),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _MarketSortChip extends StatelessWidget {
@@ -450,6 +570,70 @@ class _MarketSortChip extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: selected ? const Color(0xFFB45309) : const Color(0xFFA8A29E),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MarketGroupedEntries {
+  const _MarketGroupedEntries({
+    required this.category,
+    required this.entries,
+  });
+
+  final CategoryOption category;
+  final List<MapEntry<int, ShoppingItem>> entries;
+}
+
+class _MarketCategoryGroupHeader extends StatelessWidget {
+  const _MarketCategoryGroupHeader({
+    required this.category,
+    required this.count,
+    required this.expanded,
+    required this.onTap,
+  });
+
+  final CategoryOption category;
+  final int count;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: category.backgroundColor,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: category.borderColor),
+          ),
+          child: Row(
+            children: [
+              Text(category.emoji),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${category.label} ($count)',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: category.foregroundColor,
+                  ),
+                ),
+              ),
+              Icon(
+                expanded
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                color: category.foregroundColor,
+              ),
+            ],
           ),
         ),
       ),

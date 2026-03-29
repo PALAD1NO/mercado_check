@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/category_option.dart';
 import '../../models/shopping_session.dart';
 import '../../state/app_state.dart';
 import '../../widgets/common.dart';
@@ -31,6 +32,7 @@ class _StatsTabState extends State<StatsTab> {
     final averageTrip = sessions.isEmpty ? 0.0 : totalSpent / sessions.length;
     final ranking = _buildMarketRanking(sessions);
     final monthly = _buildMonthlyData(sessions);
+    final categoryTotals = _buildCategoryTotals(sessions);
 
     return pageScaffold(
       children: [
@@ -226,6 +228,30 @@ class _StatsTabState extends State<StatsTab> {
               ],
             ),
           ),
+        if (sessions.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Valores por categoria',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 18),
+                for (var i = 0; i < categoryTotals.length; i++) ...[
+                  _CategoryTotalTile(
+                    category: categoryTotals[i].category,
+                    total: categoryTotals[i].total,
+                    maxValue: categoryTotals.first.total,
+                    symbol: appState.currencySymbol,
+                  ),
+                  if (i != categoryTotals.length - 1) const SizedBox(height: 14),
+                ],
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -403,6 +429,80 @@ class _MonthlyPoint {
   final double total;
 }
 
+class _CategoryTotal {
+  const _CategoryTotal({required this.category, required this.total});
+
+  final CategoryOption category;
+  final double total;
+}
+
+class _CategoryTotalTile extends StatelessWidget {
+  const _CategoryTotalTile({
+    required this.category,
+    required this.total,
+    required this.maxValue,
+    required this.symbol,
+  });
+
+  final CategoryOption category;
+  final double total;
+  final double maxValue;
+  final String symbol;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = maxValue <= 0 ? 0.0 : total / maxValue;
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: category.backgroundColor,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: category.borderColor),
+              ),
+              child: Text(
+                category.emoji,
+                style: const TextStyle(fontSize: 16),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                category.label,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF292524),
+                ),
+              ),
+            ),
+            Text(
+              formatCurrency(symbol, total),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1C1917),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 10,
+            backgroundColor: const Color(0xFFF5F5F4),
+            valueColor: AlwaysStoppedAnimation<Color>(category.foregroundColor),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 List<_MonthlyPoint> _buildMonthlyData(List<ShoppingSession> sessions) {
   final formatter = DateFormat('MMM/yy', 'pt_BR');
   final monthlyMap = <String, double>{};
@@ -436,5 +536,28 @@ List<({String marketName, double total})> _buildMarketRanking(
       .map((entry) => (marketName: entry.key, total: entry.value))
       .toList()
     ..sort((a, b) => b.total.compareTo(a.total));
+  return ranking;
+}
+
+List<_CategoryTotal> _buildCategoryTotals(List<ShoppingSession> sessions) {
+  final totals = <String, double>{};
+
+  for (final session in sessions) {
+    for (final item in session.items) {
+      totals[item.category] =
+          (totals[item.category] ?? 0) + (item.price * item.quantity);
+    }
+  }
+
+  final ranking = totals.entries
+      .map(
+        (entry) => _CategoryTotal(
+          category: categoryById(entry.key),
+          total: entry.value,
+        ),
+      )
+      .toList()
+    ..sort((a, b) => b.total.compareTo(a.total));
+
   return ranking;
 }
