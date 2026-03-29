@@ -476,18 +476,6 @@ class _BudgetLimitCard extends StatelessWidget {
                   color: statusColor,
                 ),
               ),
-              if (limit > 0) ...[
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    minHeight: 6,
-                    value: percent,
-                    backgroundColor: Colors.white.withValues(alpha: 0.7),
-                    valueColor: AlwaysStoppedAnimation<Color>(statusColor),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
