@@ -723,7 +723,11 @@ class _MarketCategoryGroupHeader extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(category.emoji),
+              Icon(
+                category.icon,
+                size: 18,
+                color: category.foregroundColor,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

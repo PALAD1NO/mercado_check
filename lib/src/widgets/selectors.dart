@@ -160,7 +160,11 @@ class _CategoryPickerTile extends StatelessWidget {
                   color: category.backgroundColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(category.emoji),
+                child: Icon(
+                  category.icon,
+                  size: 18,
+                  color: category.foregroundColor,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(

@@ -59,7 +59,11 @@ class CategoryPill extends StatelessWidget {
                   color: category.backgroundColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(category.emoji),
+                child: Icon(
+                  category.icon,
+                  size: 18,
+                  color: category.foregroundColor,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -210,7 +214,11 @@ class ShoppingItemTile extends StatelessWidget {
               border: Border.all(color: category.borderColor),
             ),
             alignment: Alignment.center,
-            child: Text(category.emoji, style: const TextStyle(fontSize: 18)),
+            child: Icon(
+              category.icon,
+              size: 20,
+              color: category.foregroundColor,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

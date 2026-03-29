@@ -496,9 +496,10 @@ class _CategoryTotalTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: category.borderColor),
               ),
-              child: Text(
-                category.emoji,
-                style: const TextStyle(fontSize: 16),
+              child: Icon(
+                category.icon,
+                size: 18,
+                color: category.foregroundColor,
               ),
             ),
             const SizedBox(width: 12),

@@ -136,7 +136,10 @@ Future<ShoppingItem?> showItemEditor(
                       ),
                       child: Row(
                         children: [
-                          Text(selected.emoji),
+                          Icon(
+                            selected.icon,
+                            color: selected.foregroundColor,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
