@@ -37,14 +37,14 @@ class CategoryPill extends StatelessWidget {
           width: expanded ? double.infinity : null,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            color: const Color(0xFFFDFDFB),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: category.borderColor),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x0F000000),
-                blurRadius: 12,
-                offset: Offset(0, 6),
+                color: Color(0x100F170F),
+                blurRadius: 18,
+                offset: Offset(0, 10),
               ),
             ],
           ),
@@ -96,13 +96,13 @@ class CountBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F4),
+        color: const Color(0xFFEAF0E2),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         '$count',
         style: const TextStyle(
-          color: Color(0xFFA8A29E),
+          color: Color(0xFF617061),
           fontWeight: FontWeight.w700,
           fontSize: 12,
         ),
@@ -179,10 +179,10 @@ class ShoppingItemTile extends StatelessWidget {
       duration: const Duration(milliseconds: 180),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       decoration: BoxDecoration(
-        color: purchasedHighlight ? const Color(0xFFF1ECE5) : Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
+        color: purchasedHighlight ? const Color(0xFFF1F4EA) : Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
         border: const Border(
-          bottom: BorderSide(color: Color(0xFFF5F5F4)),
+          bottom: BorderSide(color: Color(0xFFE9EDE0)),
         ),
       ),
       child: Row(
@@ -196,8 +196,8 @@ class ShoppingItemTile extends StatelessWidget {
                     : Icons.radio_button_unchecked_rounded,
               ),
               color: item.isPurchased
-                  ? const Color(0xFF16A34A)
-                  : const Color(0xFFA8A29E),
+                  ? const Color(0xFF1F7A31)
+                  : const Color(0xFF99A39A),
             ),
             const SizedBox(width: 2),
           ],
@@ -226,8 +226,8 @@ class ShoppingItemTile extends StatelessWidget {
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: item.isPurchased
-                              ? const Color(0xFFA8A29E)
-                              : const Color(0xFF292524),
+                              ? const Color(0xFF8A938A)
+                              : const Color(0xFF263126),
                           decoration: item.isPurchased
                               ? TextDecoration.lineThrough
                               : TextDecoration.none,
@@ -248,8 +248,8 @@ class ShoppingItemTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     color: purchasedHighlight
-                        ? const Color(0xFF8A8178)
-                        : const Color(0xFFA8A29E),
+                        ? const Color(0xFF768076)
+                        : const Color(0xFF8A958A),
                     decorationThickness: 1.8,
                   ),
                 ),
@@ -263,8 +263,8 @@ class ShoppingItemTile extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: purchasedHighlight
-                    ? const Color(0xFF5B5148)
-                    : const Color(0xFF44403C),
+                    ? const Color(0xFF405140)
+                    : const Color(0xFF344134),
               ),
             ),
           ],
@@ -316,7 +316,7 @@ class ListContainer extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF44403C),
+                    color: Color(0xFF354235),
                   ),
                 ),
                 const SizedBox(width: 8),

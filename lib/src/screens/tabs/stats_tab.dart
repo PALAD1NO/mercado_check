@@ -37,46 +37,78 @@ class _StatsTabState extends State<StatsTab> {
     return pageScaffold(
       children: [
         const SizedBox(height: 8),
-        const SectionHeader(
-          title: 'Estatisticas',
-          subtitle: 'Tendencias de gastos e comparativo de mercados',
-          trailing: CountrySelector(),
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: _SummaryCard(
-                icon: Icons.trending_up_rounded,
-                value: totalSpent.toStringAsFixed(0),
-                label: 'Total gasto',
-                color: const Color(0xFFFFF7ED),
-                foreground: const Color(0xFFB45309),
-                prefix: appState.currencySymbol,
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Visao geral das compras',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1E2620),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Acompanhe total gasto, quantidade de compras e ticket medio.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.35,
+                            color: Color(0xFF667066),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const CountrySelector(),
+                ],
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _SummaryCard(
-                icon: Icons.calendar_month_rounded,
-                value: '${sessions.length}',
-                label: 'Compras',
-                color: const Color(0xFFECFDF5),
-                foreground: const Color(0xFF047857),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _SummaryCard(
+                      icon: Icons.trending_up_rounded,
+                      value: totalSpent.toStringAsFixed(0),
+                      label: 'Total gasto',
+                      color: const Color(0xFFEAF0E2),
+                      foreground: const Color(0xFF1F7A31),
+                      prefix: appState.currencySymbol,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _SummaryCard(
+                      icon: Icons.calendar_month_rounded,
+                      value: '${sessions.length}',
+                      label: 'Compras',
+                      color: const Color(0xFFF1F4EA),
+                      foreground: const Color(0xFF556B78),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _SummaryCard(
+                      icon: Icons.storefront_rounded,
+                      value: averageTrip.toStringAsFixed(0),
+                      label: 'Media/ida',
+                      color: const Color(0xFFE8EFE8),
+                      foreground: const Color(0xFF226E2C),
+                      prefix: appState.currencySymbol,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _SummaryCard(
-                icon: Icons.store_rounded,
-                value: averageTrip.toStringAsFixed(0),
-                label: 'Media/ida',
-                color: const Color(0xFFF1F5F9),
-                foreground: const Color(0xFF334155),
-                prefix: appState.currencySymbol,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         AppCard(
@@ -286,7 +318,7 @@ class _SummaryCard extends StatelessWidget {
             height: 34,
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, size: 18, color: foreground),
           ),
@@ -296,7 +328,7 @@ class _SummaryCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF1C1917),
+              color: Color(0xFF1E2620),
             ),
           ),
           const SizedBox(height: 4),
@@ -304,7 +336,7 @@ class _SummaryCard extends StatelessWidget {
             label,
             style: const TextStyle(
               fontSize: 11,
-              color: Color(0xFFA8A29E),
+              color: Color(0xFF7B857B),
             ),
           ),
         ],
@@ -332,7 +364,7 @@ class _ToggleButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFB45309) : Colors.transparent,
+          color: selected ? const Color(0xFF1F7A31) : Colors.transparent,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Center(
@@ -340,7 +372,7 @@ class _ToggleButton extends StatelessWidget {
             label,
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : const Color(0xFFA8A29E),
+              color: selected ? Colors.white : const Color(0xFF7B857B),
             ),
           ),
         ),
@@ -384,7 +416,7 @@ class _MarketBar extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFFA8A29E),
+                color: Color(0xFF8B948B),
               ),
             ),
             const SizedBox(width: 10),
@@ -393,7 +425,7 @@ class _MarketBar extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF292524),
+                  color: Color(0xFF263126),
                 ),
               ),
             ),
@@ -401,7 +433,7 @@ class _MarketBar extends StatelessWidget {
               formatCurrency(symbol, value),
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1C1917),
+                color: Color(0xFF1E2620),
               ),
             ),
           ],
@@ -412,7 +444,7 @@ class _MarketBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: percentage,
             minHeight: 10,
-            backgroundColor: const Color(0xFFF5F5F4),
+            backgroundColor: const Color(0xFFE8EDE3),
             valueColor:
                 AlwaysStoppedAnimation<Color>(colors[index % colors.length]),
           ),
@@ -475,7 +507,7 @@ class _CategoryTotalTile extends StatelessWidget {
                 category.label,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF292524),
+                  color: Color(0xFF263126),
                 ),
               ),
             ),
@@ -483,7 +515,7 @@ class _CategoryTotalTile extends StatelessWidget {
               formatCurrency(symbol, total),
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1C1917),
+                color: Color(0xFF1E2620),
               ),
             ),
           ],
@@ -494,7 +526,7 @@ class _CategoryTotalTile extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 10,
-            backgroundColor: const Color(0xFFF5F5F4),
+            backgroundColor: const Color(0xFFE8EDE3),
             valueColor: AlwaysStoppedAnimation<Color>(category.foregroundColor),
           ),
         ),

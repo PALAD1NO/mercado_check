@@ -51,21 +51,76 @@ class _CreateListTabState extends State<CreateListTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 8),
-          const SectionHeader(
-            title: 'Criar Lista',
-            subtitle: 'Adicione itens a sua lista de compras',
+          AppCard(
+            child: Row(
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1F7A31),
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x221F7A31),
+                        blurRadius: 18,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.checklist_rounded,
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Planeje com clareza',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF1E2620),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${appState.items.length} item(ns) pronto(s) para sua proxima ida.',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: Color(0xFF667066),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Adicionar Item',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.add_box_outlined,
+                      color: Color(0xFF1F7A31),
+                    ),
+                    SizedBox(width: 10),
+                    Text(
+                      'Adicionar Item',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(
@@ -106,7 +161,7 @@ class _CreateListTabState extends State<CreateListTab> {
                   width: double.infinity,
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFB45309),
+                      backgroundColor: const Color(0xFF1F7A31),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: () => _handleAdd(context),
@@ -140,8 +195,9 @@ class _CreateListTabState extends State<CreateListTab> {
                                 .setAllItemQuantitiesToOne(),
                       ),
                       _ActionChip(
-                        label: 'Apagar tudo',
+                        label: '',
                         color: const Color(0xFFDC2626),
+                        icon: Icons.delete_outline_rounded,
                         onTap: appState.items.isEmpty
                             ? null
                             : () => context.read<AppState>().clearItems(),
@@ -286,18 +342,18 @@ class _SortChip extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFFDE8CC) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? const Color(0xFFE7EEE0) : const Color(0xFFF4F6EF),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: selected ? const Color(0xFFB45309) : const Color(0xFFA8A29E),
+            color: selected ? const Color(0xFF1F7A31) : const Color(0xFF7E887E),
           ),
         ),
       ),
@@ -310,11 +366,13 @@ class _ActionChip extends StatelessWidget {
     required this.label,
     required this.color,
     required this.onTap,
+    this.icon,
   });
 
   final String label;
   final Color color;
   final VoidCallback? onTap;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -324,17 +382,23 @@ class _ActionChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: color.withAlpha(24),
-          borderRadius: BorderRadius.circular(12),
+          color: color.withAlpha(18),
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: onTap == null ? const Color(0xFFA8A29E) : color,
-          ),
-        ),
+        child: icon != null
+            ? Icon(
+                icon,
+                size: 18,
+                color: onTap == null ? const Color(0xFFA8A29E) : color,
+              )
+            : Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: onTap == null ? const Color(0xFFA8A29E) : color,
+                ),
+              ),
       ),
     );
   }
@@ -373,8 +437,8 @@ class _CategoryGroupHeader extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: category.backgroundColor,
-            borderRadius: BorderRadius.circular(18),
+            color: category.backgroundColor.withAlpha(160),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: category.borderColor),
           ),
           child: Row(

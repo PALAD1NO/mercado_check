@@ -31,19 +31,63 @@ Future<ShoppingItem?> showItemEditor(
             ),
             child: Container(
               decoration: const BoxDecoration(
-                color: Color(0xFFFCFBF9),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                color: Color(0xFFFDFDFB),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x160F170F),
+                    blurRadius: 28,
+                    offset: Offset(0, -8),
+                  ),
+                ],
               ),
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 46,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDCE4D5),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAF0E2),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Icon(
+                      item == null ? Icons.add_box_outlined : Icons.edit_outlined,
+                      color: const Color(0xFF1F7A31),
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   Text(
                     item == null ? 'Novo Item' : 'Editar Item',
                     style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1E2620),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    item == null
+                        ? 'Preencha os dados para incluir um novo item na lista.'
+                        : 'Atualize os dados do item para manter sua lista organizada.',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      color: Color(0xFF667066),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -86,8 +130,8 @@ Future<ShoppingItem?> showItemEditor(
                         vertical: 14,
                       ),
                       decoration: BoxDecoration(
-                        color: selected.backgroundColor,
-                        borderRadius: BorderRadius.circular(18),
+                        color: selected.backgroundColor.withAlpha(160),
+                        borderRadius: BorderRadius.circular(22),
                         border: Border.all(color: selected.borderColor),
                       ),
                       child: Row(
@@ -124,7 +168,7 @@ Future<ShoppingItem?> showItemEditor(
                       Expanded(
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFB45309),
+                            backgroundColor: const Color(0xFF1F7A31),
                           ),
                           onPressed: () {
                             final createdItem = ShoppingItem(

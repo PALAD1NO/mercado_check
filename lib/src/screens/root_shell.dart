@@ -38,12 +38,12 @@ class _RootShellState extends State<RootShell> {
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Color(0xFFFAF7F2),
-            Color(0xFFFEF7ED),
-            Color(0xFFF5F5F4),
+            Color(0xFFF8FAF1),
+            Color(0xFFF2F4EA),
+            Color(0xFFEEF2E6),
           ],
         ),
       ),
@@ -56,14 +56,28 @@ class _RootShellState extends State<RootShell> {
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFDFDFB).withAlpha(242),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: const Color(0xFFE1E7D8)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x140F170F),
+                    blurRadius: 24,
+                    offset: Offset(0, 14),
+                  ),
+                ],
+              ),
               child: NavigationBar(
                 selectedIndex: currentIndex,
-                backgroundColor: Colors.white.withAlpha(240),
-                indicatorColor: const Color(0xFFFDE8CC),
-                height: 74,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                indicatorColor: const Color(0xFFE7EEE0),
+                height: 78,
+                labelBehavior:
+                    NavigationDestinationLabelBehavior.onlyShowSelected,
                 onDestinationSelected: (index) {
                   context.read<AppState>().setSelectedTabIndex(index);
                 },
@@ -74,9 +88,9 @@ class _RootShellState extends State<RootShell> {
                     label: 'Inicio',
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.playlist_add_outlined),
-                    selectedIcon: Icon(Icons.playlist_add_rounded),
-                    label: 'Lista',
+                    icon: Icon(Icons.checklist_rtl_outlined),
+                    selectedIcon: Icon(Icons.checklist_rounded),
+                    label: 'Listas',
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.shopping_cart_outlined),
@@ -89,8 +103,8 @@ class _RootShellState extends State<RootShell> {
                     label: 'Historico',
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.bar_chart_outlined),
-                    selectedIcon: Icon(Icons.bar_chart_rounded),
+                    icon: Icon(Icons.pie_chart_outline_rounded),
+                    selectedIcon: Icon(Icons.pie_chart_rounded),
                     label: 'Stats',
                   ),
                 ],

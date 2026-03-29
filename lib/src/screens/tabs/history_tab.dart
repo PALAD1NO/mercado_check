@@ -26,11 +26,58 @@ class _HistoryTabState extends State<HistoryTab> {
     return pageScaffold(
       children: [
         const SizedBox(height: 8),
-        const SectionHeader(
-          title: 'Historico',
-          subtitle: 'Suas compras anteriores',
+        AppCard(
+          child: Row(
+            children: [
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF556B78),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x22556B78),
+                      blurRadius: 18,
+                      offset: Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.history_rounded,
+                  color: Colors.white,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Seu arquivo de compras',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E2620),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${sessions.length} compra(s) salvas para consultar, reutilizar e comparar.',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.35,
+                        color: Color(0xFF667066),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         if (sessions.isEmpty)
           const EmptyState(
             icon: Icons.inventory_2_outlined,
@@ -88,12 +135,12 @@ class _SessionCard extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD1FAE5),
+                    color: const Color(0xFFEAF0E2),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Icon(
                     Icons.store_rounded,
-                    color: Color(0xFF059669),
+                    color: Color(0xFF1F7A31),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -106,7 +153,7 @@ class _SessionCard extends StatelessWidget {
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
-                          color: Color(0xFF292524),
+                          color: Color(0xFF263126),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -122,7 +169,7 @@ class _SessionCard extends StatelessWidget {
                             formatter.format(session.date),
                             style: const TextStyle(
                               fontSize: 12,
-                              color: Color(0xFFA8A29E),
+                              color: Color(0xFF889388),
                             ),
                           ),
                         ],
@@ -135,13 +182,13 @@ class _SessionCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF1C1917),
+                    color: Color(0xFF1E2620),
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF5F5F4)),
+          const Divider(height: 1, color: Color(0xFFE7ECE0)),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Row(
@@ -196,7 +243,7 @@ class _SessionCard extends StatelessWidget {
             secondChild: Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-              color: const Color(0xFFFAFAF9),
+              color: const Color(0xFFF7F9F3),
               child: Column(
                 children: [
                   for (final item in session.items)
@@ -204,7 +251,7 @@ class _SessionCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: const BoxDecoration(
                         border: Border(
-                          bottom: BorderSide(color: Color(0xFFF0EDEA)),
+                          bottom: BorderSide(color: Color(0xFFE7ECE0)),
                         ),
                       ),
                       child: Row(
@@ -214,7 +261,7 @@ class _SessionCard extends StatelessWidget {
                             child: Text(
                               '${item.quantity}x',
                               style: const TextStyle(
-                                color: Color(0xFFA8A29E),
+                                color: Color(0xFF8B948B),
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -222,13 +269,13 @@ class _SessionCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               item.name,
-                              style: const TextStyle(color: Color(0xFF44403C)),
+                              style: const TextStyle(color: Color(0xFF405040)),
                             ),
                           ),
                           Text(
                             formatCurrency(appState.currencySymbol, item.price),
                             style: const TextStyle(
-                              color: Color(0xFF78716C),
+                              color: Color(0xFF6C756C),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

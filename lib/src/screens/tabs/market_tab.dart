@@ -6,7 +6,6 @@ import '../../models/shopping_item.dart';
 import '../../state/app_state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/item_editor.dart';
-import '../../widgets/selectors.dart';
 import '../../widgets/shopping_widgets.dart';
 
 enum MarketSortMode { added, alpha }
@@ -53,11 +52,56 @@ class _MarketTabState extends State<MarketTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 8),
-          const SectionHeader(
-            title: 'No Mercado',
-            subtitle: 'Registre precos enquanto compra',
-            trailing: CountrySelector(),
+          AppCard(
+            child: Row(
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF226E2C),
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x22226E2C),
+                        blurRadius: 18,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.shopping_cart_checkout_rounded,
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Modo carrinho ativo',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF1E2620),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${appState.items.length} item(ns) em acompanhamento nesta compra.',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: Color(0xFF667066),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -233,17 +277,62 @@ class _MarketTabState extends State<MarketTab> {
           ),
           child: Container(
             decoration: const BoxDecoration(
-              color: Color(0xFFFCFBF9),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              color: Color(0xFFFDFDFB),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x160F170F),
+                  blurRadius: 28,
+                  offset: Offset(0, -8),
+                ),
+              ],
             ),
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Center(
+                  child: Container(
+                    width: 46,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDCE4D5),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF0E2),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Icon(
+                    Icons.shopping_bag_rounded,
+                    color: Color(0xFF1F7A31),
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 14),
                 const Text(
                   'Finalizar Compra',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1E2620),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Informe o nome do mercado para salvar esta compra no historico.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.35,
+                    color: Color(0xFF667066),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextField(
@@ -271,7 +360,7 @@ class _MarketTabState extends State<MarketTab> {
                     Expanded(
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF059669),
+                          backgroundColor: const Color(0xFF1F7A31),
                         ),
                         onPressed: () {
                           if (marketController.text.trim().isNotEmpty) {
@@ -312,7 +401,37 @@ class _MarketTabState extends State<MarketTab> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Definir limite'),
+          backgroundColor: const Color(0xFFFDFDFB),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
+          contentPadding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: const [
+              Text(
+                'Definir limite',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1E2620),
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                'Escolha um teto para acompanhar os gastos da compra atual.',
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.35,
+                  color: Color(0xFF667066),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
           content: TextField(
             controller: _limitController,
             autofocus: true,
@@ -419,7 +538,7 @@ class _BudgetLimitCard extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(30),
             border: Border.all(color: borderColor, width: 1.4),
           ),
           padding: const EdgeInsets.all(18),
@@ -445,7 +564,7 @@ class _BudgetLimitCard extends StatelessWidget {
                   fontSize: 22,
                   height: 1.15,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF1C1917),
+                  color: Color(0xFF1E2620),
                 ),
               ),
               const SizedBox(height: 8),
@@ -458,7 +577,7 @@ class _BudgetLimitCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF44403C),
+                  color: Color(0xFF586258),
                 ),
               ),
               const SizedBox(height: 4),
@@ -498,9 +617,9 @@ class _AddItemCard extends StatelessWidget {
         onTap: onTap,
         child: Ink(
           decoration: BoxDecoration(
-            color: const Color(0xFFFDE8CC),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0xFFF59E0B), width: 1.4),
+            color: const Color(0xFFEAF0E2),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: const Color(0xFFCEE2CC), width: 1.4),
           ),
           padding: const EdgeInsets.all(18),
           child: const Column(
@@ -509,7 +628,7 @@ class _AddItemCard extends StatelessWidget {
               Icon(
                 Icons.add_rounded,
                 size: 28,
-                color: Color(0xFFB45309),
+                color: Color(0xFF1F7A31),
               ),
               Spacer(),
               Text(
@@ -519,7 +638,7 @@ class _AddItemCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFFB45309),
+                  color: Color(0xFF1F7A31),
                 ),
               ),
             ],
@@ -546,18 +665,18 @@ class _MarketSortChip extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFFDE8CC) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? const Color(0xFFE7EEE0) : const Color(0xFFF4F6EF),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: selected ? const Color(0xFFB45309) : const Color(0xFFA8A29E),
+            color: selected ? const Color(0xFF1F7A31) : const Color(0xFF7E887E),
           ),
         ),
       ),
@@ -598,8 +717,8 @@ class _MarketCategoryGroupHeader extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: category.backgroundColor,
-            borderRadius: BorderRadius.circular(18),
+            color: category.backgroundColor.withAlpha(160),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: category.borderColor),
           ),
           child: Row(
