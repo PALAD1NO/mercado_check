@@ -5,6 +5,8 @@ import '../models/country_option.dart';
 import '../models/shopping_item.dart';
 import '../models/shopping_session.dart';
 
+enum AppThemePreference { light, dark }
+
 class AppState extends ChangeNotifier {
   AppState({AppStorage? storage}) : _storage = storage ?? AppStorage();
 
@@ -16,6 +18,7 @@ class AppState extends ChangeNotifier {
   double _limit = 0;
   int _selectedTabIndex = 0;
   CountryOption _country = countryOptions.first;
+  AppThemePreference _themePreference = AppThemePreference.light;
 
   bool get isInitialized => _isInitialized;
   List<ShoppingItem> get items => List.unmodifiable(_items);
@@ -24,6 +27,7 @@ class AppState extends ChangeNotifier {
   double get limit => _limit;
   int get selectedTabIndex => _selectedTabIndex;
   CountryOption get country => _country;
+  AppThemePreference get themePreference => _themePreference;
   String get currencySymbol => _country.symbol;
   double get total =>
       _items.fold(0, (sum, item) => sum + (item.price * item.quantity));
@@ -34,6 +38,7 @@ class AppState extends ChangeNotifier {
     _limit = await _storage.loadLimit();
     _country = countryByCode(await _storage.loadCountryCode());
     _sessions = await _storage.loadSessions();
+    _themePreference = _themeFromString(await _storage.loadThemeMode());
     _isInitialized = true;
     notifyListeners();
   }
@@ -98,6 +103,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setThemePreference(AppThemePreference preference) async {
+    if (_themePreference == preference) return;
+    _themePreference = preference;
+    await _storage.saveThemeMode(_themeToString(preference));
+    notifyListeners();
+  }
+
   void setSelectedTabIndex(int index) {
     if (_selectedTabIndex == index) return;
     _selectedTabIndex = index;
@@ -158,5 +170,23 @@ class AppState extends ChangeNotifier {
 
     if (difference.abs() < 0.001) return 'equal';
     return difference < 0 ? 'lower' : 'higher';
+  }
+
+  AppThemePreference _themeFromString(String value) {
+    switch (value) {
+      case 'dark':
+        return AppThemePreference.dark;
+      default:
+        return AppThemePreference.light;
+    }
+  }
+
+  String _themeToString(AppThemePreference value) {
+    switch (value) {
+      case AppThemePreference.dark:
+        return 'dark';
+      case AppThemePreference.light:
+        return 'light';
+    }
   }
 }

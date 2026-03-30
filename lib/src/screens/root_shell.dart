@@ -28,6 +28,7 @@ class _RootShellState extends State<RootShell> {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final currentIndex = appState.selectedTabIndex;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (!appState.isInitialized) {
       return const Scaffold(
@@ -36,15 +37,21 @@ class _RootShellState extends State<RootShell> {
     }
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFF8FAF1),
-            Color(0xFFF2F4EA),
-            Color(0xFFEEF2E6),
-          ],
+          colors: isDark
+              ? const [
+                  Color(0xFF101410),
+                  Color(0xFF141A14),
+                  Color(0xFF182018),
+                ]
+              : const [
+                  Color(0xFFF8FAF1),
+                  Color(0xFFF2F4EA),
+                  Color(0xFFEEF2E6),
+                ],
         ),
       ),
       child: Scaffold(
@@ -59,12 +66,20 @@ class _RootShellState extends State<RootShell> {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFFDFDFB).withAlpha(242),
+                color: isDark
+                    ? const Color(0xFF171D17).withAlpha(242)
+                    : const Color(0xFFFDFDFB).withAlpha(242),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: const Color(0xFFE1E7D8)),
-                boxShadow: const [
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF2A342A)
+                      : const Color(0xFFE1E7D8),
+                ),
+                boxShadow: [
                   BoxShadow(
-                    color: Color(0x140F170F),
+                    color: isDark
+                        ? const Color(0x26000000)
+                        : const Color(0x140F170F),
                     blurRadius: 24,
                     offset: Offset(0, 14),
                   ),

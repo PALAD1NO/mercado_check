@@ -9,7 +9,6 @@ import '../../models/category_option.dart';
 import '../../models/shopping_session.dart';
 import '../../state/app_state.dart';
 import '../../widgets/common.dart';
-import '../../widgets/selectors.dart';
 import '../../widgets/shopping_widgets.dart';
 
 enum StatsView { monthly, markets }
@@ -43,7 +42,7 @@ class _StatsTabState extends State<StatsTab> {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -67,8 +66,6 @@ class _StatsTabState extends State<StatsTab> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const CountrySelector(),
                 ],
               ),
               const SizedBox(height: 16),

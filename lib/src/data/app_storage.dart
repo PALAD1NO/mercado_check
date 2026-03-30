@@ -10,6 +10,7 @@ class AppStorage {
   static const _limitKey = 'mercado_check_limit';
   static const _countryKey = 'mercado_check_country';
   static const _sessionsKey = 'mercado_check_sessions';
+  static const _themeModeKey = 'mercado_check_theme_mode';
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
@@ -63,5 +64,15 @@ class AppStorage {
     final prefs = await _prefs;
     final data = sessions.map((session) => session.toMap()).toList();
     await prefs.setString(_sessionsKey, jsonEncode(data));
+  }
+
+  Future<String> loadThemeMode() async {
+    final prefs = await _prefs;
+    return prefs.getString(_themeModeKey) ?? 'light';
+  }
+
+  Future<void> saveThemeMode(String mode) async {
+    final prefs = await _prefs;
+    await prefs.setString(_themeModeKey, mode);
   }
 }

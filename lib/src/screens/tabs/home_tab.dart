@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/country_option.dart';
 import '../../state/app_state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/shopping_widgets.dart';
@@ -105,7 +106,330 @@ class _TopBar extends StatelessWidget {
             ),
           ),
         ),
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF0E2),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: IconButton(
+            tooltip: 'Tema',
+            onPressed: () => _showThemeOptions(context),
+            icon: const Icon(
+              Icons.settings_rounded,
+              color: Color(0xFF1F7A31),
+              size: 24,
+            ),
+          ),
+        ),
       ],
+    );
+  }
+
+  Future<void> _showThemeOptions(BuildContext context) async {
+    final appState = context.read<AppState>();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final current = sheetContext.watch<AppState>().themePreference;
+        final maxHeight = MediaQuery.of(sheetContext).size.height * 0.82;
+
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFFDFDFB),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x160F170F),
+                blurRadius: 28,
+                offset: Offset(0, -8),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          child: SafeArea(
+            top: false,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxHeight),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 46,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDCE4D5),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF0E2),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const Icon(
+                        Icons.settings_rounded,
+                        color: Color(0xFF1F7A31),
+                        size: 28,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Configuracoes',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E2620),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Escolha o tema e a moeda que deseja usar no app.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.35,
+                        color: Color(0xFF667066),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Tema',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E2620),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _ThemeOptionTile(
+                      title: 'Tema Claro',
+                      subtitle: 'Visual suave e iluminado',
+                      icon: Icons.light_mode_rounded,
+                      selected: current == AppThemePreference.light,
+                      onTap: () async {
+                        await appState.setThemePreference(AppThemePreference.light);
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    _ThemeOptionTile(
+                      title: 'Tema Escuro',
+                      subtitle: 'Visual noturno com menos brilho',
+                      icon: Icons.dark_mode_rounded,
+                      selected: current == AppThemePreference.dark,
+                      onTap: () async {
+                        await appState.setThemePreference(AppThemePreference.dark);
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Pais e moeda',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E2620),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    for (final country in countryOptions) ...[
+                      _CountryOptionTile(
+                        country: country,
+                        selected: appState.country.code == country.code,
+                        onTap: () async {
+                          await appState.setCountry(country.code);
+                          if (sheetContext.mounted) {
+                            Navigator.of(sheetContext).pop();
+                          }
+                        },
+                      ),
+                      if (country != countryOptions.last)
+                        const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CountryOptionTile extends StatelessWidget {
+  const _CountryOptionTile({
+    required this.country,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final CountryOption country;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFFEAF0E2) : const Color(0xFFF7F9F3),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: selected ? const Color(0xFF1F7A31) : const Color(0xFFE1E7D8),
+              width: selected ? 1.4 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white.withAlpha(190),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  country.flag,
+                  style: const TextStyle(fontSize: 22),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      country.label,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E2620),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Moeda ${country.symbol}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF667066),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: selected ? const Color(0xFF1F7A31) : const Color(0xFF91A091),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeOptionTile extends StatelessWidget {
+  const _ThemeOptionTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFFEAF0E2) : const Color(0xFFF7F9F3),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: selected ? const Color(0xFF1F7A31) : const Color(0xFFE1E7D8),
+              width: selected ? 1.4 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: Colors.white.withAlpha(190),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: const Color(0xFF1F7A31)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E2620),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF667066),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: selected ? const Color(0xFF1F7A31) : const Color(0xFF91A091),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
