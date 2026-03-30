@@ -183,25 +183,32 @@ class ShoppingItemTile extends StatelessWidget {
       duration: const Duration(milliseconds: 180),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       decoration: BoxDecoration(
-        color: purchasedHighlight ? const Color(0xFFF1F4EA) : Colors.transparent,
+        color: purchasedHighlight
+            ? const Color(0xFFF1F4EA)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(20),
-        border: const Border(
-          bottom: BorderSide(color: Color(0xFFE9EDE0)),
-        ),
+        border: const Border(bottom: BorderSide(color: Color(0xFFE9EDE0))),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (onTogglePurchased != null) ...[
-            IconButton(
-              onPressed: onTogglePurchased,
-              icon: Icon(
-                item.isPurchased
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked_rounded,
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: IconButton(
+                onPressed: onTogglePurchased,
+                padding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  item.isPurchased
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                ),
+                color: item.isPurchased
+                    ? const Color(0xFF1F7A31)
+                    : const Color(0xFF99A39A),
               ),
-              color: item.isPurchased
-                  ? const Color(0xFF1F7A31)
-                  : const Color(0xFF99A39A),
             ),
             const SizedBox(width: 2),
           ],
@@ -226,10 +233,13 @@ class ShoppingItemTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Expanded(
                       child: Text(
                         item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -253,6 +263,8 @@ class ShoppingItemTile extends StatelessWidget {
                   item.price > 0
                       ? '${item.quantity}x - ${formatCurrency(symbol, item.price)} cada'
                       : '${item.quantity} unidade(s) - ${category.label}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     color: purchasedHighlight
@@ -266,26 +278,43 @@ class ShoppingItemTile extends StatelessWidget {
           ),
           if (showTotal) ...[
             const SizedBox(width: 8),
-            Text(
-              formatCurrency(symbol, item.quantity * item.price),
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: purchasedHighlight
-                    ? const Color(0xFF405140)
-                    : const Color(0xFF344134),
+            Flexible(
+              child: Text(
+                formatCurrency(symbol, item.quantity * item.price),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: purchasedHighlight
+                      ? const Color(0xFF405140)
+                      : const Color(0xFF344134),
+                ),
               ),
             ),
           ],
           const SizedBox(width: 4),
-          IconButton(
-            onPressed: onEdit,
-            icon: const Icon(Icons.edit_outlined),
-            color: const Color(0xFFA8A29E),
+          SizedBox(
+            width: 36,
+            height: 36,
+            child: IconButton(
+              onPressed: onEdit,
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.edit_outlined, size: 20),
+              color: const Color(0xFFA8A29E),
+            ),
           ),
-          IconButton(
-            onPressed: onDelete,
-            icon: const Icon(Icons.delete_outline_rounded),
-            color: const Color(0xFFEF4444),
+          SizedBox(
+            width: 36,
+            height: 36,
+            child: IconButton(
+              onPressed: onDelete,
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+              color: const Color(0xFFEF4444),
+            ),
           ),
         ],
       ),
@@ -339,10 +368,10 @@ class ListContainer extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: children.isEmpty
                 ? (emptyState ??
-                    const EmptyState(
-                      icon: Icons.inventory_2_outlined,
-                      title: 'Nenhum item na lista',
-                    ))
+                      const EmptyState(
+                        icon: Icons.inventory_2_outlined,
+                        title: 'Nenhum item na lista',
+                      ))
                 : Column(children: children),
           ),
         ],

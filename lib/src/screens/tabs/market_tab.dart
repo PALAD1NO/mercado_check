@@ -36,7 +36,8 @@ class _MarketTabState extends State<MarketTab> {
     final indexedItems = appState.items.asMap().entries.toList();
     if (_sortMode == MarketSortMode.alpha) {
       indexedItems.sort(
-        (a, b) => a.value.name.toLowerCase().compareTo(b.value.name.toLowerCase()),
+        (a, b) =>
+            a.value.name.toLowerCase().compareTo(b.value.name.toLowerCase()),
       );
     }
     final groupedItems = _buildGroupedItems(indexedItems);
@@ -108,7 +109,7 @@ class _MarketTabState extends State<MarketTab> {
             children: [
               Expanded(
                 child: AspectRatio(
-                  aspectRatio: 1,
+                  aspectRatio: 1.25,
                   child: _BudgetLimitCard(
                     currencySymbol: appState.currencySymbol,
                     limit: appState.limit,
@@ -124,10 +125,8 @@ class _MarketTabState extends State<MarketTab> {
               const SizedBox(width: 14),
               Expanded(
                 child: AspectRatio(
-                  aspectRatio: 1,
-                  child: _AddItemCard(
-                    onTap: () => _handleAdd(context),
-                  ),
+                  aspectRatio: 1.25,
+                  child: _AddItemCard(onTap: () => _handleAdd(context)),
                 ),
               ),
             ],
@@ -189,10 +188,11 @@ class _MarketTabState extends State<MarketTab> {
                               onTogglePurchased: () => context
                                   .read<AppState>()
                                   .toggleItemPurchased(entry.key),
-                              onEdit: () => _editItem(context, entry.key, entry.value),
-                              onDelete: () => context.read<AppState>().removeItem(
-                                    entry.key,
-                                  ),
+                              onEdit: () =>
+                                  _editItem(context, entry.key, entry.value),
+                              onDelete: () => context
+                                  .read<AppState>()
+                                  .removeItem(entry.key),
                             ),
                       ]
                     else
@@ -200,15 +200,17 @@ class _MarketTabState extends State<MarketTab> {
                         ShoppingItemTile(
                           item: entry.value,
                           symbol: appState.currencySymbol,
-                          status:
-                              appState.comparePrice(entry.value.name, entry.value.price),
+                          status: appState.comparePrice(
+                            entry.value.name,
+                            entry.value.price,
+                          ),
                           onTogglePurchased: () => context
                               .read<AppState>()
                               .toggleItemPurchased(entry.key),
-                          onEdit: () => _editItem(context, entry.key, entry.value),
-                          onDelete: () => context.read<AppState>().removeItem(
-                                entry.key,
-                              ),
+                          onEdit: () =>
+                              _editItem(context, entry.key, entry.value),
+                          onDelete: () =>
+                              context.read<AppState>().removeItem(entry.key),
                         ),
                   ],
                 ),
@@ -239,10 +241,7 @@ class _MarketTabState extends State<MarketTab> {
   }
 
   Future<void> _handleAdd(BuildContext context) async {
-    final created = await showItemEditor(
-      context,
-      showPrice: true,
-    );
+    final created = await showItemEditor(context, showPrice: true);
     if (created != null && context.mounted) {
       await context.read<AppState>().addItem(created);
     }
@@ -253,11 +252,7 @@ class _MarketTabState extends State<MarketTab> {
     int index,
     ShoppingItem item,
   ) async {
-    final edited = await showItemEditor(
-      context,
-      item: item,
-      showPrice: true,
-    );
+    final edited = await showItemEditor(context, item: item, showPrice: true);
     if (edited != null && context.mounted) {
       await context.read<AppState>().updateItem(index, edited);
     }
@@ -364,8 +359,9 @@ class _MarketTabState extends State<MarketTab> {
                         ),
                         onPressed: () {
                           if (marketController.text.trim().isNotEmpty) {
-                            Navigator.of(context)
-                                .pop(marketController.text.trim());
+                            Navigator.of(
+                              context,
+                            ).pop(marketController.text.trim());
                           }
                         },
                         child: const Text('Salvar Compra'),
@@ -390,8 +386,13 @@ class _MarketTabState extends State<MarketTab> {
     }
   }
 
-  Future<void> _showLimitDialog(BuildContext context, double currentLimit) async {
-    final initialValue = currentLimit > 0 ? currentLimit.toStringAsFixed(2) : '';
+  Future<void> _showLimitDialog(
+    BuildContext context,
+    double currentLimit,
+  ) async {
+    final initialValue = currentLimit > 0
+        ? currentLimit.toStringAsFixed(2)
+        : '';
     _limitController.value = TextEditingValue(
       text: initialValue,
       selection: TextSelection.collapsed(offset: initialValue.length),
@@ -442,9 +443,9 @@ class _MarketTabState extends State<MarketTab> {
               prefixText: '${context.read<AppState>().currencySymbol} ',
             ),
             onSubmitted: (value) {
-              Navigator.of(dialogContext).pop(
-                double.tryParse(value.replaceAll(',', '.')) ?? 0,
-              );
+              Navigator.of(
+                dialogContext,
+              ).pop(double.tryParse(value.replaceAll(',', '.')) ?? 0);
             },
           ),
           actions: [
@@ -455,9 +456,7 @@ class _MarketTabState extends State<MarketTab> {
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(
-                  double.tryParse(
-                        _limitController.text.replaceAll(',', '.'),
-                      ) ??
+                  double.tryParse(_limitController.text.replaceAll(',', '.')) ??
                       0,
                 );
               },
@@ -485,15 +484,16 @@ class _MarketTabState extends State<MarketTab> {
       groups.putIfAbsent(entry.value.category, () => []).add(entry);
     }
 
-    final result = groups.entries
-        .map(
-          (entry) => _MarketGroupedEntries(
-            category: categoryById(entry.key),
-            entries: entry.value,
-          ),
-        )
-        .toList()
-      ..sort((a, b) => a.category.label.compareTo(b.category.label));
+    final result =
+        groups.entries
+            .map(
+              (entry) => _MarketGroupedEntries(
+                category: categoryById(entry.key),
+                entries: entry.value,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.category.label.compareTo(b.category.label));
 
     return result;
   }
@@ -525,8 +525,8 @@ class _BudgetLimitCard extends StatelessWidget {
     final statusColor = overBudget
         ? const Color(0xFFDC2626)
         : nearBudget
-            ? const Color(0xFFF59E0B)
-            : const Color(0xFF16A34A);
+        ? const Color(0xFFF59E0B)
+        : const Color(0xFF16A34A);
     final backgroundColor = Color.lerp(Colors.white, statusColor, 0.18)!;
     final borderColor = Color.lerp(statusColor, Colors.white, 0.2)!;
 
@@ -541,58 +541,69 @@ class _BudgetLimitCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(30),
             border: Border.all(color: borderColor, width: 1.4),
           ),
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(
                 Icons.account_balance_wallet_rounded,
-                size: 28,
+                size: 20,
                 color: statusColor,
               ),
-              const Spacer(),
-              const Text(
-                'Total',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                formatCurrency(currencySymbol, total),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 22,
-                  height: 1.15,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1E2620),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                limit > 0
-                    ? 'Limite: ${formatCurrency(currencySymbol, limit)}'
-                    : 'Toque para definir o limite',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF586258),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                limit <= 0
-                    ? 'Sem limite definido'
-                    : overBudget
-                        ? 'Excedeu ${formatCurrency(currencySymbol, total - limit)}'
-                        : 'Restam ${formatCurrency(currencySymbol, remaining)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: statusColor,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Total',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      formatCurrency(currencySymbol, total),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        height: 1.05,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E2620),
+                      ),
+                    ),
+                    Text(
+                      limit > 0
+                          ? 'Limite: ${formatCurrency(currencySymbol, limit)}'
+                          : 'Toque para definir o limite',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        height: 1.05,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF586258),
+                      ),
+                    ),
+                    Text(
+                      limit <= 0
+                          ? 'Sem limite definido'
+                          : overBudget
+                          ? 'Excedeu ${formatCurrency(currencySymbol, total - limit)}'
+                          : 'Restam ${formatCurrency(currencySymbol, remaining)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        height: 1.05,
+                        fontWeight: FontWeight.w700,
+                        color: statusColor,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -621,24 +632,22 @@ class _AddItemCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(30),
             border: Border.all(color: const Color(0xFFCEE2CC), width: 1.4),
           ),
-          padding: const EdgeInsets.all(18),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(
-                Icons.add_rounded,
-                size: 28,
-                color: Color(0xFF1F7A31),
-              ),
-              Spacer(),
-              Text(
-                'Adicionar Item',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1F7A31),
+              Icon(Icons.add_rounded, size: 20, color: Color(0xFF1F7A31)),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Adicionar Item',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1F7A31),
+                  ),
                 ),
               ),
             ],
@@ -665,7 +674,7 @@ class _MarketSortChip extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
-        child: Container(
+      child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
           color: selected ? const Color(0xFFE7EEE0) : const Color(0xFFF4F6EF),
@@ -685,10 +694,7 @@ class _MarketSortChip extends StatelessWidget {
 }
 
 class _MarketGroupedEntries {
-  const _MarketGroupedEntries({
-    required this.category,
-    required this.entries,
-  });
+  const _MarketGroupedEntries({required this.category, required this.entries});
 
   final CategoryOption category;
   final List<MapEntry<int, ShoppingItem>> entries;
@@ -723,11 +729,7 @@ class _MarketCategoryGroupHeader extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                category.icon,
-                size: 18,
-                color: category.foregroundColor,
-              ),
+              Icon(category.icon, size: 18, color: category.foregroundColor),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

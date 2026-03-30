@@ -14,94 +14,104 @@ Future<String?> showCategoryPicker(
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (context) {
-      return Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFFFDFDFB),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x160F170F),
-              blurRadius: 28,
-              offset: Offset(0, -8),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFDCE4D5),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0E2),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: const Icon(
-                  Icons.category_rounded,
-                  color: Color(0xFF1F7A31),
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Escolha a categoria',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1E2620),
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Selecione uma opcao para organizar o item.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF667066),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 18),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final crossAxisCount = constraints.maxWidth >= 560 ? 3 : 2;
-                  final spacing = 10.0;
-                  final itemWidth =
-                      (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
-                          crossAxisCount;
-
-                  return Wrap(
-                    spacing: spacing,
-                    runSpacing: spacing,
-                    children: [
-                      for (final category in categoryOptions)
-                        SizedBox(
-                          width: itemWidth,
-                          child: _CategoryPickerTile(
-                            category: category,
-                            selected: selectedId == category.id,
-                            onTap: () => Navigator.of(context).pop(category.id),
-                          ),
-                        ),
-                    ],
-                  );
-                },
+      return FractionallySizedBox(
+        heightFactor: 0.88,
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFFDFDFB),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x160F170F),
+                blurRadius: 28,
+                offset: Offset(0, -8),
               ),
             ],
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDCE4D5),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF0E2),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Icon(
+                    Icons.category_rounded,
+                    color: Color(0xFF1F7A31),
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Escolha a categoria',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1E2620),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Selecione uma opcao para organizar o item.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF667066),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final crossAxisCount = constraints.maxWidth >= 560
+                            ? 3
+                            : 2;
+                        final spacing = 10.0;
+                        final itemWidth =
+                            (constraints.maxWidth -
+                                (spacing * (crossAxisCount - 1))) /
+                            crossAxisCount;
+
+                        return Wrap(
+                          spacing: spacing,
+                          runSpacing: spacing,
+                          children: [
+                            for (final category in categoryOptions)
+                              SizedBox(
+                                width: itemWidth,
+                                child: _CategoryPickerTile(
+                                  category: category,
+                                  selected: selectedId == category.id,
+                                  onTap: () =>
+                                      Navigator.of(context).pop(category.id),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
